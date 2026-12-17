@@ -7,6 +7,7 @@ module "iam_roles" {
   ec2_role_name                  = var.controller_ec2_role_name
   app_role_name                  = var.controller_app_role_name
   app_role_max_session_duration  = var.controller_app_role_max_session_duration
+  gateway_kms_key_arns           = var.gateway_kms_key_arns
   name_prefix                    = var.name_prefix
 }
 
@@ -18,13 +19,14 @@ module "controller_build" {
   controller_name    = var.controller_name
   controller_version = var.controller_version
 
-  instance_type      = var.controller_instance_type
-  root_volume_size   = var.controller_root_volume_size
-  root_volume_type   = var.controller_root_volume_type
-  incoming_ssl_cidrs = local.controller_allowed_cidrs
-  use_existing_vpc   = var.use_existing_vpc
-  vpc_id             = var.vpc_id
-  subnet_id          = var.subnet_id
+  instance_type          = var.controller_instance_type
+  root_volume_size       = var.controller_root_volume_size
+  root_volume_type       = var.controller_root_volume_type
+  root_volume_kms_key_id = var.controller_root_volume_kms_key_id
+  incoming_ssl_cidrs     = local.controller_allowed_cidrs
+  use_existing_vpc       = var.use_existing_vpc
+  vpc_id                 = var.vpc_id
+  subnet_id              = var.subnet_id
 
   availability_zone         = var.availability_zone == "" ? local.default_az : var.availability_zone
   vpc_cidr                  = var.controlplane_vpc_cidr
@@ -76,22 +78,24 @@ module "copilot_build" {
   subnet_id        = module.controller_build[0].subnet_id
   vpc_id           = module.controller_build[0].vpc_id
 
-  controller_public_ip     = module.controller_build[0].public_ip
-  controller_private_ip    = module.controller_build[0].private_ip
-  copilot_name             = var.copilot_name
-  ami_id                   = var.copilot_ami_id
-  instance_type            = var.copilot_instance_type
-  root_volume_size         = var.copilot_root_volume_size
-  root_volume_type         = var.copilot_root_volume_type
-  default_data_volume_name = "/dev/sdf"
-  default_data_volume_size = var.default_data_volume_size
-  environment              = var.environment #For internal use only
-  use_existing_keypair     = var.copilot_use_existing_keypair
-  key_pair_name            = var.copilot_key_pair_name
-  tags                     = var.tags
-  name_prefix              = var.name_prefix
-  use_existing_eip         = var.copilot_use_existing_eip #For internal use only
-  eip_id                   = var.copilot_eip_id           #For internal use only
+  controller_public_ip           = module.controller_build[0].public_ip
+  controller_private_ip          = module.controller_build[0].private_ip
+  copilot_name                   = var.copilot_name
+  ami_id                         = var.copilot_ami_id
+  instance_type                  = var.copilot_instance_type
+  root_volume_size               = var.copilot_root_volume_size
+  root_volume_type               = var.copilot_root_volume_type
+  root_volume_kms_key_id         = var.copilot_root_volume_kms_key_id
+  default_data_volume_name       = "/dev/sdf"
+  default_data_volume_size       = var.default_data_volume_size
+  default_data_volume_kms_key_id = var.copilot_default_data_volume_kms_key_id
+  environment                    = var.environment #For internal use only
+  use_existing_keypair           = var.copilot_use_existing_keypair
+  key_pair_name                  = var.copilot_key_pair_name
+  tags                           = var.tags
+  name_prefix                    = var.name_prefix
+  use_existing_eip               = var.copilot_use_existing_eip #For internal use only
+  eip_id                         = var.copilot_eip_id           #For internal use only
   allowed_cidrs = {
     "tcp_cidrs" = {
       protocol  = "Tcp"

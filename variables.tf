@@ -314,3 +314,28 @@ variable "default_data_volume_size" {
   description = "Size (GiB) of the Copilot data volume. Can be increased in place on an existing deployment; EBS volumes cannot be shrunk."
   default     = null
 }
+
+variable "controller_root_volume_kms_key_id" {
+  type        = string
+  description = "KMS key (ID, ARN or alias) used to encrypt the root volume of the controller. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md."
+  default     = null
+}
+
+variable "copilot_root_volume_kms_key_id" {
+  type        = string
+  description = "KMS key (ID, ARN or alias) used to encrypt the root volume of Copilot. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md."
+  default     = null
+}
+
+variable "copilot_default_data_volume_kms_key_id" {
+  type        = string
+  description = "KMS key (ID, ARN or alias) used to encrypt the default data volume of Copilot. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md."
+  default     = null
+}
+
+variable "gateway_kms_key_arns" {
+  type        = list(string)
+  description = "ARNs of the KMS keys used to encrypt gateway volumes (customer_managed_keys on gateways deployed by this controller). When set, a scoped KMS policy is added to the Aviatrix APP role created by this module. Not applied to a role you bring yourself. See docs/CUSTOMER-MANAGED-KEYS.md."
+  default     = []
+  nullable    = false
+}

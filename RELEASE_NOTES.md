@@ -1,5 +1,11 @@
 # terraform-aviatrix-aws-controlplane - release notes
 
+## v1.2.0
+- Add support for customer managed KMS keys (CMK). See [docs/CUSTOMER-MANAGED-KEYS.md](./docs/CUSTOMER-MANAGED-KEYS.md).
+  - New inputs `controller_root_volume_kms_key_id`, `copilot_root_volume_kms_key_id` and `copilot_default_data_volume_kms_key_id` encrypt the control plane volumes with your own key. Default is `null`, which keeps the AWS default key.
+  - New input `gateway_kms_key_arns`. When set, a scoped inline KMS policy (`gateway-kms`) is added to the Aviatrix APP role created by this module, so gateways deployed with `customer_managed_keys` can launch. The policy is inline on purpose, so that the controller account audit, which only inspects the first attached managed policy, is not affected. Default is an empty list, in which case nothing is created and the role is unchanged. Without KMS permissions on the APP role, launching a CMK-encrypted gateway fails.
+- New documentation page and example for using customer managed keys.
+
 ## v1.1.1
 - Expose root volume size and type for the controller and Copilot (`controller_root_volume_size`, `controller_root_volume_type`, `copilot_root_volume_size`, `copilot_root_volume_type`).
 - Controller root volume now defaults to 100 GiB (was 64) and must be at least 100 GiB. Existing deployments using the default grow in place.

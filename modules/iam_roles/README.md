@@ -18,6 +18,7 @@ module "iam_roles" {
 | <a name="input_app_role_name"></a> [app\_role\_name](#input\_app\_role\_name) | APP role name | `string` | `""` | no |
 | <a name="input_ec2_role_name"></a> [ec2\_role\_name](#input\_ec2\_role\_name) | EC2 role name | `string` | `""` | no |
 | <a name="input_external_controller_account_id"></a> [external\_controller\_account\_id](#input\_external\_controller\_account\_id) | n/a | `string` | `""` | no |
+| <a name="input_gateway_kms_key_arns"></a> [gateway\_kms\_key\_arns](#input\_gateway\_kms\_key\_arns) | ARNs of the KMS keys used to encrypt gateway volumes. When non-empty, a scoped KMS policy is attached to the Aviatrix APP role. | `list(string)` | `[]` | no |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Name prefix for your EC2 role name and APP role name | `string` | `""` | no |
 | <a name="input_secondary_account_ids"></a> [secondary\_account\_ids](#input\_secondary\_account\_ids) | n/a | `list(string)` | `[]` | no |
 

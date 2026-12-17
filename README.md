@@ -12,10 +12,13 @@ For users who want to deploy quickly without managing Terraform state or complex
 ### Common issues
 If you run into any issues, please check the [Common Issues Page](./docs/COMMON-ISSUES.md), to help you with troubleshooting.
 
+### Customer managed KMS keys
+To encrypt the control plane volumes, or the gateway volumes, with your own KMS keys, see the [Customer Managed Keys guide](./docs/CUSTOMER-MANAGED-KEYS.md). It covers which keys go where, and the permissions the controller needs for gateways.
+
 ### Compatibility
 Module version | Terraform version
 :--- | :---
-v1.1.1 | >= 1.3.0
+v1.2.0 | >= 1.3.0
 
 ### Usage Example
 ```hcl
@@ -53,6 +56,7 @@ output "controlplane_data" {
 | <a name="input_controller_instance_type"></a> [controller\_instance\_type](#input\_controller\_instance\_type) | The instance type used for deploying the controller. | `string` | `"t3.large"` | no |
 | <a name="input_controller_key_pair_name"></a> [controller\_key\_pair\_name](#input\_controller\_key\_pair\_name) | Name of the controller key pair to create, or of the existing key pair when controller\_use\_existing\_keypair is true. If null, the submodule default (aviatrix\_controller\_kp) is used. | `string` | `null` | no |
 | <a name="input_controller_name"></a> [controller\_name](#input\_controller\_name) | Customized Name for Aviatrix Controller | `string` | `"Aviatrix-Controller"` | no |
+| <a name="input_controller_root_volume_kms_key_id"></a> [controller\_root\_volume\_kms\_key\_id](#input\_controller\_root\_volume\_kms\_key\_id) | KMS key (ID, ARN or alias) used to encrypt the root volume of the controller. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md. | `string` | `null` | no |
 | <a name="input_controller_root_volume_size"></a> [controller\_root\_volume\_size](#input\_controller\_root\_volume\_size) | Root volume size (GiB) for the controller. Can be increased in place on an existing deployment; EBS volumes cannot be shrunk. | `number` | `null` | no |
 | <a name="input_controller_root_volume_type"></a> [controller\_root\_volume\_type](#input\_controller\_root\_volume\_type) | Root volume type for the controller. | `string` | `null` | no |
 | <a name="input_controller_termination_protection"></a> [controller\_termination\_protection](#input\_controller\_termination\_protection) | Enable/disable switch for termination protection | `bool` | `null` | no |
@@ -61,10 +65,12 @@ output "controlplane_data" {
 | <a name="input_controller_version"></a> [controller\_version](#input\_controller\_version) | Aviatrix Controller version | `string` | `"latest"` | no |
 | <a name="input_controlplane_subnet_cidr"></a> [controlplane\_subnet\_cidr](#input\_controlplane\_subnet\_cidr) | CIDR for controlplane subnet. | `string` | `"10.0.0.0/24"` | no |
 | <a name="input_controlplane_vpc_cidr"></a> [controlplane\_vpc\_cidr](#input\_controlplane\_vpc\_cidr) | CIDR for controller VPC. | `string` | `"10.0.0.0/24"` | no |
+| <a name="input_copilot_default_data_volume_kms_key_id"></a> [copilot\_default\_data\_volume\_kms\_key\_id](#input\_copilot\_default\_data\_volume\_kms\_key\_id) | KMS key (ID, ARN or alias) used to encrypt the default data volume of Copilot. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md. | `string` | `null` | no |
 | <a name="input_copilot_eip_id"></a> [copilot\_eip\_id](#input\_copilot\_eip\_id) | Allocation ID of existing EIP for copilot | `string` | `""` | no |
 | <a name="input_copilot_instance_type"></a> [copilot\_instance\_type](#input\_copilot\_instance\_type) | The instance type used for deploying copilot. | `string` | `null` | no |
 | <a name="input_copilot_key_pair_name"></a> [copilot\_key\_pair\_name](#input\_copilot\_key\_pair\_name) | Name of the Copilot key pair to create, or of the existing key pair when copilot\_use\_existing\_keypair is true. If null, the submodule default (aviatrix\_copilot\_kp) is used. | `string` | `null` | no |
 | <a name="input_copilot_name"></a> [copilot\_name](#input\_copilot\_name) | Customized Name for Aviatrix Copilot | `string` | `"Aviatrix-Copilot"` | no |
+| <a name="input_copilot_root_volume_kms_key_id"></a> [copilot\_root\_volume\_kms\_key\_id](#input\_copilot\_root\_volume\_kms\_key\_id) | KMS key (ID, ARN or alias) used to encrypt the root volume of Copilot. When not set, the AWS default EBS key is used. The identity running Terraform needs access to this key. See docs/CUSTOMER-MANAGED-KEYS.md. | `string` | `null` | no |
 | <a name="input_copilot_root_volume_size"></a> [copilot\_root\_volume\_size](#input\_copilot\_root\_volume\_size) | Root volume size (GiB) for copilot. Can be increased in place on an existing deployment; EBS volumes cannot be shrunk. | `number` | `null` | no |
 | <a name="input_copilot_root_volume_type"></a> [copilot\_root\_volume\_type](#input\_copilot\_root\_volume\_type) | Root volume type for copilot. | `string` | `null` | no |
 | <a name="input_copilot_service_account_password"></a> [copilot\_service\_account\_password](#input\_copilot\_service\_account\_password) | n/a | `string` | `""` | no |
@@ -73,6 +79,7 @@ output "controlplane_data" {
 | <a name="input_customer_id"></a> [customer\_id](#input\_customer\_id) | aviatrix customer license id | `string` | n/a | yes |
 | <a name="input_default_data_volume_size"></a> [default\_data\_volume\_size](#input\_default\_data\_volume\_size) | Size (GiB) of the Copilot data volume. Can be increased in place on an existing deployment; EBS volumes cannot be shrunk. | `number` | `null` | no |
 | <a name="input_external_controller_account_id"></a> [external\_controller\_account\_id](#input\_external\_controller\_account\_id) | n/a | `string` | `""` | no |
+| <a name="input_gateway_kms_key_arns"></a> [gateway\_kms\_key\_arns](#input\_gateway\_kms\_key\_arns) | ARNs of the KMS keys used to encrypt gateway volumes (customer\_managed\_keys on gateways deployed by this controller). When set, a scoped KMS policy is added to the Aviatrix APP role created by this module. Not applied to a role you bring yourself. See docs/CUSTOMER-MANAGED-KEYS.md. | `list(string)` | `[]` | no |
 | <a name="input_incoming_ssl_cidrs"></a> [incoming\_ssl\_cidrs](#input\_incoming\_ssl\_cidrs) | Incoming cidrs for security group used by controller | `list(string)` | n/a | yes |
 | <a name="input_module_config"></a> [module\_config](#input\_module\_config) | n/a | `map(bool)` | <pre>{<br/>  "account_onboarding": true,<br/>  "controller_deployment": true,<br/>  "controller_initialization": true,<br/>  "copilot_deployment": true,<br/>  "copilot_initialization": true,<br/>  "iam_roles": true,<br/>  "sg_management": true<br/>}</pre> | no |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Prefix to apply to all resources | `string` | `""` | no |

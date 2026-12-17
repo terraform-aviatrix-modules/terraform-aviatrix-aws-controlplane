@@ -68,3 +68,15 @@ locals {
     ]
   )
 }
+
+variable "gateway_kms_key_arns" {
+  type        = list(string)
+  description = "ARNs of the KMS keys used to encrypt gateway volumes. When non-empty, a scoped KMS policy is attached to the Aviatrix APP role."
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for arn in var.gateway_kms_key_arns : can(regex("^arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:key/(mrk-[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$", arn))])
+    error_message = "gateway_kms_key_arns must contain full KMS key ARNs (arn:aws:kms:<region>:<account>:key/<key-id>). Aliases and bare key IDs are not valid in IAM policies."
+  }
+}

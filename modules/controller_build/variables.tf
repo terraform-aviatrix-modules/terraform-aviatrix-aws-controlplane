@@ -171,9 +171,13 @@ variable "root_volume_encrypted" {
 
 variable "root_volume_kms_key_id" {
   type        = string
-  description = "ARN for the key used to encrypt the root volume"
-  default     = ""
-  nullable    = false
+  description = "Key ID, ARN or alias of the key used to encrypt the root volume"
+  default     = null
+
+  validation {
+    condition     = var.root_volume_kms_key_id == null || var.root_volume_kms_key_id == "" || can(regex("^(arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:(key|alias)/.+|alias/.+|(mrk-)?[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$", var.root_volume_kms_key_id))
+    error_message = "root_volume_kms_key_id must be unset, or a KMS key ID, key ARN, alias name (alias/...) or alias ARN."
+  }
 }
 
 data "aws_region" "current" {}
